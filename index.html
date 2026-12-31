@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Ma Gwenaelle</title>
+<link rel="icon" href="data:,">
+<link href="https://fonts.googleapis.com/css2?family=Allura&family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@400;500&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/global.css">
+</head>
+<body>
+<div class="decor-global" id="decor-global"></div>
+<main id="app">
+
+<section class="scene active" id="scene-1">
+  <video id="video-intro" class="media-fond" playsinline preload="auto"><source src="assets/videos/intro.mp4" type="video/mp4"></video>
+  <div class="flou-intro" id="flou-intro"></div>
+</section>
+
+<section class="scene" id="scene-2">
+  <div class="carte">
+    <div class="carte-image">
+      <video id="video-carte" class="carte-video" playsinline loop muted autoplay><source src="assets/videos/carte.mp4" type="video/mp4"></video>
+      <div class="cadre-or"></div>
+    </div>
+    <div class="carte-corps">
+      <p class="carte-question" id="question-carte"></p>
+      <div class="carte-actions"><button class="btn-carte btn-oui" id="btn-oui" type="button">OUI</button></div>
+    </div>
+  </div>
+  <button class="btn-carte btn-non" id="btn-non" type="button">NON</button>
+</section>
+
+<section class="scene" id="scene-4">
+  <div class="lettre-conteneur">
+    <div class="enveloppe" id="enveloppe"><div class="sceau">G</div></div>
+    <div class="papier" id="papier">
+      <h2 class="lettre-titre" id="lettre-titre">Pour toi</h2>
+      <div class="lettre-texte" id="lettre-texte"></div>
+    </div>
+  </div>
+</section>
+
+<section class="scene" id="scene-3">
+  <div class="photos-flottantes" id="photos-flottantes"></div>
+</section>
+
+<div class="visionneuse" id="visionneuse">
+  <button class="visionneuse-fermer" id="visionneuse-fermer" type="button" aria-label="Réduire">×</button>
+  <img id="visionneuse-img" src="" alt="">
+  <video id="visionneuse-video" controls playsinline webkit-playsinline preload="auto" style="display:none;"></video>
+</div>
+
+<section class="scene" id="scene-5">
+  <div class="radio-poste alastor-radio" id="alastor-radio">
+    <div class="arch-body">
+      <div class="speaker-grille">
+        <div class="grille-bas">
+          <svg class="sourire-alastor" viewBox="0 0 220 130" preserveAspectRatio="none">
+            <defs><radialGradient id="gradSourire" cx="50%" cy="60%" r="65%"><stop offset="0%" stop-color="#fff5b8"/><stop offset="45%" stop-color="#ffcf40"/><stop offset="80%" stop-color="#ff8c00"/><stop offset="100%" stop-color="#9c2400"/></radialGradient></defs>
+            <path class="sourire-contour" d="M 14 20 Q 110 132 206 20 Q 110 76 14 20 Z" fill="url(#gradSourire)" stroke="#b8333e" stroke-width="4"/>
+            <path class="sourire-dents" d="M 34 32 L 46 48 L 56 34 L 68 52 L 79 36 L 91 55 L 102 38 L 113 56 L 124 38 L 135 55 L 147 36 L 158 52 L 170 34 L 180 48 L 190 30" fill="none" stroke="#1a0608" stroke-width="4" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="speaker-glow" id="glow"></div>
+        <svg class="visage-alastor" viewBox="0 0 220 190" preserveAspectRatio="none">
+          <path d="M45 72 C24 48 20 24 30 12 C48 18 64 34 76 52" fill="#1a0608" stroke="#b8333e" stroke-width="4"/>
+          <path d="M175 72 C196 48 200 24 190 12 C172 18 156 34 144 52" fill="#1a0608" stroke="#b8333e" stroke-width="4"/>
+          <path d="M88 56 C98 42 122 42 132 56 C124 72 96 72 88 56Z" fill="#1a0608" stroke="#b8333e" stroke-width="3"/>
+        </svg>
+      </div>
+      <div class="dial-window"><span class="radio-marque">FM</span><span class="radio-frequence" id="radio-frequence">87.6</span><span class="radio-aiguille" id="radio-aiguille"></span></div>
+      <canvas class="radio-oscillo" id="radio-oscillo" width="320" height="46"></canvas>
+      <div class="knobs-panel"><span class="knob"></span><span class="knob"></span><span class="knob"></span></div>
+    </div>
+    <div class="radio-base"></div>
+    <div class="radio-panneau" id="radio-panneau">
+      <div id="radio-etape-a">
+        <p class="radio-question" id="radio-question"></p>
+        <div class="radio-saisie"><input type="text" id="radio-reponse" autocomplete="off"><button id="radio-valider" type="button">Valider</button></div>
+        <p class="radio-erreur" id="radio-erreur"></p>
+      </div>
+      <div id="radio-etape-b" class="radio-cache">
+        <div class="fil-zone">
+          <svg class="fil-svg" viewBox="0 0 320 120">
+            <path d="M318,60 L262,60" stroke="#163a5f" stroke-width="11" stroke-linecap="round"/><path d="M318,58 L262,58" stroke="#5ba8e6" stroke-width="3" stroke-linecap="round"/>
+            <g id="borne-bleue"><rect x="238" y="44" width="26" height="32" rx="8" fill="#1f4e79" stroke="#FBF8F3" stroke-width="2.5"/></g>
+            <path id="fil-bleu" d="M18,60 Q55,80 92,60" fill="none" stroke="#163a5f" stroke-width="11" stroke-linecap="round"/><path id="fil-bleu-reflet" d="M18,58 Q55,78 92,58" fill="none" stroke="#5ba8e6" stroke-width="3" stroke-linecap="round"/>
+            <g id="prise-bleue" class="prise-mobile"><rect x="80" y="44" width="24" height="32" rx="8" fill="#1f4e79" stroke="#FBF8F3" stroke-width="2.5"/></g>
+            <g id="eclairs-bleus" opacity="0"><polyline points="225,42 235,52 228,56 240,68 232,72 242,82" fill="none" stroke="#9ce0ff" stroke-width="2.5"/></g>
+          </svg>
+        </div>
+        <div class="fil-zone">
+          <svg class="fil-svg" viewBox="0 0 320 120">
+            <path d="M318,60 L262,60" stroke="#5c1622" stroke-width="11" stroke-linecap="round"/><path d="M318,58 L262,58" stroke="#e05265" stroke-width="3" stroke-linecap="round"/>
+            <g id="borne-rouge"><rect x="238" y="44" width="26" height="32" rx="8" fill="#8f2334" stroke="#FBF8F3" stroke-width="2.5"/></g>
+            <path id="fil-rouge" d="M18,60 Q55,80 92,60" fill="none" stroke="#5c1622" stroke-width="11" stroke-linecap="round"/><path id="fil-rouge-reflet" d="M18,58 Q55,78 92,58" fill="none" stroke="#e05265" stroke-width="3" stroke-linecap="round"/>
+            <g id="prise-rouge" class="prise-mobile"><rect x="80" y="44" width="24" height="32" rx="8" fill="#8f2334" stroke="#FBF8F3" stroke-width="2.5"/></g>
+            <g id="eclairs-rouges" opacity="0"><polyline points="225,42 235,52 228,56 240,68 232,72 242,82" fill="none" stroke="#ffb3c1" stroke-width="2.5"/></g>
+          </svg>
+        </div>
+        <div class="radio-onde" id="radio-onde"></div>
+      </div>
+    </div>
+  </div>
+  <audio id="audio-message" preload="auto" src="assets/audio/message-vocal.mp3"></audio>
+</section>
+
+<section class="scene" id="scene-6">
+  <video id="video-final" class="media-fond" playsinline preload="auto"><source src="assets/videos/final.mp4" type="video/mp4"></video>
+</section>
+
+</main>
+<script src="data/contenu.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+.scene{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .7s,visibility .7s}
+.scene.active{opacity:1;visibility:visible;pointer-events:auto}
+.coeur{animation:bat 1.4s ease-in-out infinite}
+#enveloppe{transition:transform .7s,opacity .7s}
+#enveloppe.ouverte{transform:rotateX(90deg) scale(1.15);opacity:0}
+#papier{animation:monte .8s}
+@keyframes bat{50%{transform:scale(1.25)}}
+@keyframes monte{from{transform:translateY(60px);opacity:0}}

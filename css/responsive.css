@@ -1,0 +1,7 @@
+@media (orientation:landscape) and (max-height:520px){
+  .verre{width:min(100%,620px)}
+  #v-carte{height:35vh}
+  #question{min-height:0;font-size:1.2rem;padding:.4rem}
+  .poste{width:min(100%,560px)}
+  .media{width:22vw}
+}

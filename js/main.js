@@ -2,12 +2,12 @@ document.addEventListener('DOMContentLoaded', () => {
   const C = window.CONTENU || (typeof CONTENU !== 'undefined' ? CONTENU : {});
   let current = 1;
 
-  // Décor allégé (moins de particules pour éviter les lags)
+  // Décor allégé
   const deco = document.getElementById('decor-global');
   if (deco) {
-    for (let i = 0; i < 12; i++) { const p = document.createElement('span'); p.className = 'particule'; p.style.left = Math.random()*100+'%'; p.style.top = (40+Math.random()*55)+'%'; p.style.animationDelay = (Math.random()*8)+'s'; deco.appendChild(p); }
-    for (let i = 0; i < 10; i++) { const p = document.createElement('span'); p.className = 'petale'; p.style.left = Math.random()*100+'%'; p.style.animationDelay = (Math.random()*10)+'s'; p.style.animationDuration = (7+Math.random()*6)+'s'; deco.appendChild(p); }
-    for (let i = 0; i < 7; i++) { const c = document.createElement('span'); c.className = 'coeur'; c.style.left = Math.random()*100+'%'; c.style.animationDelay = (Math.random()*12)+'s'; c.style.animationDuration = (8+Math.random()*6)+'s'; deco.appendChild(c); }
+    for (let i = 0; i < 8; i++) { const p = document.createElement('span'); p.className = 'particule'; p.style.left = Math.random()*100+'%'; p.style.top = (40+Math.random()*55)+'%'; p.style.animationDelay = (Math.random()*8)+'s'; deco.appendChild(p); }
+    for (let i = 0; i < 8; i++) { const p = document.createElement('span'); p.className = 'petale'; p.style.left = Math.random()*100+'%'; p.style.animationDelay = (Math.random()*10)+'s'; p.style.animationDuration = (8+Math.random()*6)+'s'; deco.appendChild(p); }
+    for (let i = 0; i < 6; i++) { const c = document.createElement('span'); c.className = 'coeur'; c.style.left = Math.random()*100+'%'; c.style.animationDelay = (Math.random()*12)+'s'; c.style.animationDuration = (9+Math.random()*6)+'s'; deco.appendChild(c); }
   }
 
   const amb = new Audio('assets/audio/ambiance.mp3');
@@ -79,7 +79,7 @@ document.addEventListener('DOMContentLoaded', () => {
     goTo(3);
   });
 
-  // Galerie : aucune balise <video> dans la grille -> chargement instantané, zéro lag
+  // Galerie optimisée : on ignore automatiquement les photos trop lourdes (>2 Mo) pour éviter le lag
   let medias = [], galleryLoaded = false, justDragged = false;
   const visionneuse = document.getElementById('visionneuse');
   const visImg = document.getElementById('visionneuse-img');
@@ -87,14 +87,23 @@ document.addEventListener('DOMContentLoaded', () => {
   const visFermer = document.getElementById('visionneuse-fermer');
   let mediaOuvert = null;
 
+  const fichiersLourds = /(^|\/)(file_000|IMG_03\d\d|IMG_36\d\d)/i;
+
   async function chargerMedias() {
     if (medias.length) return medias;
     const out = [];
-    if (Array.isArray(C.photos) && C.photos.length) C.photos.forEach(s => out.push({ type: 'image', src: encodeURI(s) }));
-    if (Array.isArray(C.videos) && C.videos.length) C.videos.forEach(s => out.push({ type: 'video', src: encodeURI(s) }));
+
+    if (Array.isArray(C.photos) && C.photos.length) {
+      const legeres = C.photos.filter(s => !fichiersLourds.test(s));
+      legeres.slice(0, 16).forEach(s => out.push({ type: 'image', src: encodeURI(s) }));
+    }
+    if (Array.isArray(C.videos) && C.videos.length) {
+      C.videos.forEach(s => out.push({ type: 'video', src: encodeURI(s) }));
+    }
     if (out.length) { medias = out; return medias; }
+
     for (const [dir, type, re, ex] of [
-      ['assets/images/', 'image', /\.(jpg|jpeg|png|webp|gif)$/i, /poster-intro/i],
+      ['assets/images/', 'image', /\.(jpg|jpeg|png|webp|gif)$/i, /(poster-intro|file_000|IMG_03\d\d|IMG_36\d\d)/i],
       ['assets/videos/', 'video', /\.(mp4|webm|mov)$/i, /^(intro|final|carte)\./i]
     ]) {
       try {
@@ -102,7 +111,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const doc = new DOMParser().parseFromString(await r.text(), 'text/html');
         [...doc.querySelectorAll('a')].forEach(a => {
           const n = decodeURIComponent((a.getAttribute('href')||'').split('/').pop()||'');
-          if (re.test(n) && !ex.test(n)) out.push({ type, src: encodeURI(dir + n) });
+          if (re.test(n) && !ex.test(n) && out.filter(x=>x.type===type).length < (type==='image'?16:6)) out.push({ type, src: encodeURI(dir + n) });
         });
       } catch {}
     }
@@ -126,7 +135,7 @@ document.addEventListener('DOMContentLoaded', () => {
         el = document.createElement('img');
         el.src = m.src;
         el.alt = '';
-        el.loading = 'lazy';
+        el.decoding = 'async';
       } else {
         el = document.createElement('div');
         el.innerHTML = '<span class="badge-video">▶</span>';
@@ -180,13 +189,9 @@ document.addEventListener('DOMContentLoaded', () => {
         visVid.addEventListener('loadedmetadata', () => {
           if (!visVid.videoWidth || !visVid.videoHeight) return;
           if (visVid.videoWidth < visVid.videoHeight) {
-            visVid.style.height = '90dvh';
-            visVid.style.width = 'auto';
-            visVid.style.maxWidth = '96vw';
+            visVid.style.height = '90dvh'; visVid.style.width = 'auto'; visVid.style.maxWidth = '96vw';
           } else {
-            visVid.style.width = '94vw';
-            visVid.style.height = 'auto';
-            visVid.style.maxHeight = '88dvh';
+            visVid.style.width = '94vw'; visVid.style.height = 'auto'; visVid.style.maxHeight = '88dvh';
           }
         }, { once: true });
         tenter();
@@ -196,10 +201,8 @@ document.addEventListener('DOMContentLoaded', () => {
       if (visVid) { visVid.pause(); visVid.style.display = 'none'; }
       if (visImg) {
         visImg.style.display = 'block';
-        visImg.style.width = 'auto';
-        visImg.style.height = 'auto';
-        visImg.style.maxWidth = '100%';
-        visImg.style.maxHeight = '100%';
+        visImg.style.width = 'auto'; visImg.style.height = 'auto';
+        visImg.style.maxWidth = '100%'; visImg.style.maxHeight = '100%';
         visImg.src = m.src;
       }
     }

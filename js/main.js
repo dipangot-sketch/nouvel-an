@@ -2,7 +2,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const C = window.CONTENU || (typeof CONTENU !== 'undefined' ? CONTENU : {});
   let current = 1;
 
-  // Décor allégé
   const deco = document.getElementById('decor-global');
   if (deco) {
     for (let i = 0; i < 8; i++) { const p = document.createElement('span'); p.className = 'particule'; p.style.left = Math.random()*100+'%'; p.style.top = (40+Math.random()*55)+'%'; p.style.animationDelay = (Math.random()*8)+'s'; deco.appendChild(p); }
@@ -79,7 +78,6 @@ document.addEventListener('DOMContentLoaded', () => {
     goTo(3);
   });
 
-  // Galerie optimisée : on ignore automatiquement les photos trop lourdes (>2 Mo) pour éviter le lag
   let medias = [], galleryLoaded = false, justDragged = false;
   const visionneuse = document.getElementById('visionneuse');
   const visImg = document.getElementById('visionneuse-img');
@@ -87,15 +85,12 @@ document.addEventListener('DOMContentLoaded', () => {
   const visFermer = document.getElementById('visionneuse-fermer');
   let mediaOuvert = null;
 
-  const fichiersLourds = /(^|\/)(file_000|IMG_03\d\d|IMG_36\d\d)/i;
-
   async function chargerMedias() {
     if (medias.length) return medias;
     const out = [];
 
     if (Array.isArray(C.photos) && C.photos.length) {
-      const legeres = C.photos.filter(s => !fichiersLourds.test(s));
-      legeres.slice(0, 16).forEach(s => out.push({ type: 'image', src: encodeURI(s) }));
+      C.photos.forEach(s => out.push({ type: 'image', src: encodeURI(s) }));
     }
     if (Array.isArray(C.videos) && C.videos.length) {
       C.videos.forEach(s => out.push({ type: 'video', src: encodeURI(s) }));
@@ -103,7 +98,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (out.length) { medias = out; return medias; }
 
     for (const [dir, type, re, ex] of [
-      ['assets/images/', 'image', /\.(jpg|jpeg|png|webp|gif)$/i, /(poster-intro|file_000|IMG_03\d\d|IMG_36\d\d)/i],
+      ['assets/images/', 'image', /\.(jpg|jpeg|png|webp|gif)$/i, /poster-intro/i],
       ['assets/videos/', 'video', /\.(mp4|webm|mov)$/i, /^(intro|final|carte)\./i]
     ]) {
       try {
@@ -111,7 +106,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const doc = new DOMParser().parseFromString(await r.text(), 'text/html');
         [...doc.querySelectorAll('a')].forEach(a => {
           const n = decodeURIComponent((a.getAttribute('href')||'').split('/').pop()||'');
-          if (re.test(n) && !ex.test(n) && out.filter(x=>x.type===type).length < (type==='image'?16:6)) out.push({ type, src: encodeURI(dir + n) });
+          if (re.test(n) && !ex.test(n)) out.push({ type, src: encodeURI(dir + n) });
         });
       } catch {}
     }
@@ -142,7 +137,15 @@ document.addEventListener('DOMContentLoaded', () => {
         el.classList.add('est-video');
       }
       el.classList.add('photo-flottante');
-      Object.assign(el.style, { left:p.l+'%', top:p.t+'%', width:p.w+'px', height:p.h+'px', zIndex:i+1 });
+      const decalX = (Math.random() * 14 - 7);
+      const decalY = (Math.random() * 14 - 7);
+      Object.assign(el.style, {
+        left: `calc(${p.l}% + ${decalX}px)`,
+        top: `calc(${p.t}% + ${decalY}px)`,
+        width: p.w + 'px',
+        height: p.h + 'px',
+        zIndex: i + 1
+      });
 
       let sx=0, sy=0, ox=0, oy=0, moved=false, drag=false;
       el.addEventListener('pointerdown', e => {
@@ -176,13 +179,10 @@ document.addEventListener('DOMContentLoaded', () => {
       if (visVid) {
         visVid.pause();
         visVid.style.display = 'block';
-        visVid.style.width = 'auto';
-        visVid.style.height = 'auto';
-        visVid.style.maxWidth = '100%';
-        visVid.style.maxHeight = '100%';
+        visVid.style.width = 'auto'; visVid.style.height = 'auto';
+        visVid.style.maxWidth = '100%'; visVid.style.maxHeight = '100%';
         visVid.src = m.src;
-        visVid.muted = false;
-        visVid.volume = 1;
+        visVid.muted = false; visVid.volume = 1;
         visVid.playsInline = true;
         visVid.load();
         const tenter = () => visVid.play().catch(()=>{});
@@ -228,7 +228,6 @@ document.addEventListener('DOMContentLoaded', () => {
     goTo(5);
   });
 
-  // Radio Alastor
   let radioReady=false, blueOk=false, vocalDone=false, vocalStarted=false, ctxOsc=null, ctxNoise=null, noiseNode=null;
   let analyser=null, freqData=null, audioCtxSrc=null, audioAnalyserCtx=null;
 
